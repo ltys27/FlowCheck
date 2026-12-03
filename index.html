@@ -858,7 +858,7 @@ const DEFAULT_PREP = [
     {id:'fp-aerowx', label:'Setup AeroWeather', notes:null},
     {id:'fp-omc', label:'OMC', notes:null},
     {id:'fp-station', label:'Station Info', notes:null},
-    {id:'fp-jepp', label:'Jeppesen', notes:null},
+    {id:'fp-jepp', label:'Jeppesen / Cruise Brief', notes:null},
     {id:'fp-paper', label:'Paper for print', notes:null},
     {id:'fp-windy', label:'Windy app', notes:null},
     {id:'fp-alarm', label:'Check-in alarm', notes:null},
@@ -874,6 +874,7 @@ const DEFAULT_PREP = [
     {id:'fd-windy', label:'Windy app', notes:null},
     {id:'fd-rwy', label:'Rwy in use in SG', notes:null},
     {id:'fd-fr24', label:'Check FR24 flight', notes:null},
+    {id:'fd-gendec', label:'Gen Dec', notes:null},
   ]},
   { section:'PRINT OUT', items:[
     {id:'po-oeb', label:'OEB', notes:null},
@@ -909,8 +910,27 @@ function migrateCL(){
 }
 function getPrepData() {
   if (window.FC_EXPORT_PREP) return window.FC_EXPORT_PREP;
-  try{ const s = localStorage.getItem('fc-prep'); if(s) return JSON.parse(s); }catch{}
+  try{ const s = localStorage.getItem('fc-prep'); if(s) return migratePrep(JSON.parse(s)); }catch{}
+  try{ localStorage.setItem('fc-prep-ver', PREP_VER); }catch{}
   return JSON.parse(JSON.stringify(DEFAULT_PREP));
+}
+// A Flight Prep list customised on the device is patched, not replaced, when the
+// built-in list changes: add a step here and bump PREP_VER.
+const PREP_VER = 2;
+function migratePrep(d){
+  const have = +localStorage.getItem('fc-prep-ver') || 1;
+  if(have < 2){
+    const items = d.flatMap(s=>s.items);
+    const j = items.find(i=>i.id==='fp-jepp');
+    if(j && j.label.trim().toLowerCase()==='jeppesen') j.label = 'Jeppesen / Cruise Brief';
+    if(!items.some(i=>i.id==='fd-gendec')){
+      const sec = d.find(s=>s.items.some(i=>/^fd-/.test(i.id))) || d.find(s=>/FLIGHT DAY/i.test(s.section));
+      if(sec) sec.items.push({id:'fd-gendec', label:'Gen Dec', notes:null});
+    }
+    localStorage.setItem('fc-prep', JSON.stringify(d));
+  }
+  if(have < PREP_VER) localStorage.setItem('fc-prep-ver', PREP_VER);
+  return d;
 }
 function getActiveData() {
   if (window.FC_EXPORT) return window.FC_EXPORT;
