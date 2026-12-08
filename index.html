@@ -434,6 +434,7 @@ nav button.active{color:var(--acc)}
       <div class="f"><label>Descent</label><select id="a-ds" onchange="renderArrival()"><option value="1">1 · Shortly commencing</option><option value="2">2 · Just started</option></select></div>
       <div class="f"><label>Destination</label><input id="a-dest" placeholder="e.g. Singapore" oninput="renderArrival()"></div>
       <div class="f full"><label>Weather Expected</label><input id="a-wx" placeholder="e.g. light rain, scattered clouds, light southerly winds" oninput="renderArrival()"></div>
+      <div class="f full"><label>Local Time Now</label><input id="a-lt" placeholder="e.g. 20 mins past 9 in the morning" oninput="renderArrival()"></div>
       <div class="f"><label>Ground Temp (°C)</label><input id="a-tmp" placeholder="e.g. 28" oninput="renderArrival()"></div>
       <div class="f"><label>Est. Landing Time</label><input id="a-ldg" placeholder="e.g. 9:25" oninput="renderArrival()"></div>
     </div>
@@ -442,7 +443,7 @@ nav button.active{color:var(--acc)}
       <div class="ftog"><div class="tsw" id="ts-lt" onclick="togPA('lt')"></div><label onclick="togPA('lt')">Long taxi?</label></div>
       <div class="ftog"><div class="tsw" id="ts-scp" onclick="togPA('scp')"></div><label onclick="togPA('scp')">SCP applied?</label></div>
     </div>
-    <div class="tex" id="pa-td"><div class="fg"><div class="f"><label>Departed From</label><input id="a-from" placeholder="e.g. Singapore" oninput="renderArrival()"></div><div class="f"><label>Local Time Now</label><input id="a-lt" placeholder="e.g. 20 mins past 9 in the morning" oninput="renderArrival()"></div></div></div>
+    <div class="tex" id="pa-td"><div class="fg"><div class="f full"><label>Departed From</label><input id="a-from" placeholder="e.g. Singapore" oninput="renderArrival()"></div></div></div>
     <div class="tex" id="pa-lt"><div class="fg"><div class="f"><label>Taxi Time (mins)</label><input id="a-tx" placeholder="e.g. 15" oninput="renderArrival()"></div></div></div>
     <div class="pas" id="scr-a"></div>
     <button class="btn-copy" onclick="cp('scr-a',this)">📋 &nbsp;Copy Script</button>
@@ -1587,11 +1588,12 @@ function togPA(k){
 function renderArrival(){
   const dest=gv('a-dest'), D=l=>fi(dest,l||'Destination');
   const descent=gv('a-ds')==='2'?`We have just started our initial descent into ${D()}.`:`Shortly, we will commence our descent into ${D()}.`;
-  const ldg=`ith air traffic permitting, we will be landing at ${fi(gv('a-ldg'),'Landing Time')} local time.`;
-  const time=paOn.td?`There's a time difference between ${fi(gv('a-from'),'Origin')} and ${D()}. If you want to adjust your watches, it is ${fi(gv('a-lt'),'Local Time')}, and w${ldg}`:`W${ldg}`;
+  // local time is always read out; the time-difference toggle only adds the lead-in sentence
+  const lead=paOn.td?`There's a time difference between ${fi(gv('a-from'),'Origin')} and ${D()}. If you want to adjust your watches, t`:'T';
+  const time=`${lead}he local time is ${fi(gv('a-lt'),'Local Time')}, with a ground temperature of ${fi(gv('a-tmp'),'Temp')} degrees Celsius. And with air traffic permitting, we will be landing at ${fi(gv('a-ldg'),'Landing Time')} local time.`;
   const taxi=paOn.lt?`<br><br>After landing, we will be expecting approximately ${fi(gv('a-tx'),'X')} minutes of taxi before we reach our parking stand. Please keep your seat belts fastened until the seat belt signs are switched off.`:'';
   const scp=paOn.scp?`<br><br><span class="req">The seat belt sign will be turned ON earlier today as we may experience some turbulence along our arrival path. For those of you who wish to use the lavatories, you may do so now, as you will be required to be seated with your seat belts fastened for longer periods. We appreciate your cooperation.</span>`:'';
-  document.getElementById('scr-a').innerHTML=`Ladies and gentlemen, this is your Pilot, Larry, speaking. We trust that you have had a pleasant flight thus far. ${descent}<br><br>We are expecting ${fi(gv('a-wx'),'Weather')}, with a ground temperature of ${fi(gv('a-tmp'),'Temp')} degrees Celsius.<br><br>${time}${taxi}${scp}<br><br>Once again, it's been a pleasure having you on board. We wish you a pleasant stay in ${D()} and we look forward to seeing you again.<br><br>Cabin crew, prepare for arrival. Thank you.`;
+  document.getElementById('scr-a').innerHTML=`Ladies and gentlemen, this is your Pilot, Larry, speaking. We trust that you have had a pleasant flight thus far. ${descent}<br><br>We are expecting ${fi(gv('a-wx'),'Weather')}.<br><br>${time}${taxi}${scp}<br><br>Once again, it's been a pleasure having you on board. We wish you a pleasant stay in ${D()} and we look forward to seeing you again.<br><br>Cabin crew, prepare for arrival. Thank you.`;
 }
 
 // ══ PA — DELAY UPDATE ══
