@@ -1599,12 +1599,17 @@ function togPA(k){
 function renderArrival(){
   const dest=gv('a-dest'), D=l=>fi(dest,l||'Destination');
   const descent=gv('a-ds')==='2'?`We have just started our initial descent into ${D()}.`:`Shortly, we will commence our descent into ${D()}.`;
-  // local time is always read out; the time-difference toggle only adds the lead-in sentence
-  const lead=paOn.td?`There's a time difference between ${fi(gv('a-from'),'Origin')} and ${D()}. If you want to adjust your watches, t`:'T';
-  const time=`${lead}he local time is ${fi(gv('a-lt'),'Local Time')}, with a ground temperature of ${fi(gv('a-tmp'),'Temp')} degrees Celsius. And with air traffic permitting, we will be landing at ${fi(gv('a-ldg'),'Landing Time')} local time.`;
+  // Local time is always read out. With a time difference the temperature goes with the weather
+  // and the time-difference sentence leads into the local time; without one it stays with the local time.
+  const temp=`with a ground temperature of ${fi(gv('a-tmp'),'Temp')} degrees Celsius`;
+  const land=`And with air traffic permitting, we will be landing at ${fi(gv('a-ldg'),'Landing Time')} local time.`;
+  const lt=fi(gv('a-lt'),'Local Time'), wx=fi(gv('a-wx'),'Weather');
+  const mid=paOn.td
+    ?`We are expecting ${wx}, ${temp}.<br><br>There's a time difference between ${fi(gv('a-from'),'Origin')} and ${D()}. If you want to adjust your watches, the local time is ${lt}. ${land}`
+    :`We are expecting ${wx}.<br><br>The local time is ${lt}, ${temp}. ${land}`;
   const taxi=paOn.lt?`<br><br>After landing, we will be expecting approximately ${fi(gv('a-tx'),'X')} minutes of taxi before we reach our parking stand. Please keep your seat belts fastened until the seat belt signs are switched off.`:'';
   const scp=paOn.scp?`<br><br><span class="req">The seat belt sign will be turned ON earlier today as we may experience some turbulence along our arrival path. For those of you who wish to use the lavatories, you may do so now, as you will be required to be seated with your seat belts fastened for longer periods. We appreciate your cooperation.</span>`:'';
-  document.getElementById('scr-a').innerHTML=`Ladies and gentlemen, this is your Pilot, Larry, speaking. We trust that you have had a pleasant flight thus far. ${descent}<br><br>We are expecting ${fi(gv('a-wx'),'Weather')}.<br><br>${time}${taxi}${scp}<br><br>Once again, it's been a pleasure having you on board. We wish you a pleasant stay in ${D()} and we look forward to seeing you again.<br><br>Cabin crew, prepare for arrival. Thank you.`;
+  document.getElementById('scr-a').innerHTML=`Ladies and gentlemen, this is your Pilot, Larry, speaking. We trust that you have had a pleasant flight thus far. ${descent}<br><br>${mid}${taxi}${scp}<br><br>Once again, it's been a pleasure having you on board. We wish you a pleasant stay in ${D()} and we look forward to seeing you again.<br><br>Cabin crew, prepare for arrival. Thank you.`;
 }
 
 // ══ PA — DELAY UPDATE ══
